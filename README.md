@@ -1,11 +1,40 @@
 # FIQuiz – Daily Quiz für die Ausbildung
 
-Kahoot-artiges Live-Quiz für Dailys in der Ausbildung:
+Kahoot-artiges Live-Quiz für Dailys in der Ausbildung: **Ausbilder** stellen Quizze zusammen und starten Live-Runden, **Azubis und Teilnehmer** treten per PIN bei und antworten in Echtzeit.
 
-- **Fragensteller (Ausbilder)** erstellen Quizze (je Frage Text + 4 Antworten, eine richtig, Zeitlimit) und starten Live-Runden.
-- **Azubis / Teilnehmer** melden sich an, treten per 6-stelliger **PIN** bei und antworten live; schnellere richtige Antworten geben mehr Punkte (500–1000). Pro Frage gibt es **einen Versuch**.
-- Anmeldung für alle über **OAuth mit Office 365 / Microsoft Entra ID**.
-- Dark- und Light-Mode (folgen standardmäßig dem System) und Barrierefreiheit: Tastaturbedienung (Antworten auch mit Tasten **1–4**), Screenreader-Durchsagen, Formen statt nur Farben, ausreichende Kontraste, `prefers-reduced-motion`.
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Startseite](docs/screenshots/home-light.png) | ![Frage mit Lesezeit](docs/screenshots/play-question.png) |
+| ![Lobby](docs/screenshots/play-lobby.png) | ![Host-Lobby mit PIN und QR-Code](docs/screenshots/host-lobby.png) |
+| ![Auswertung einer Frage](docs/screenshots/play-results.png) | ![Rundenende](docs/screenshots/play-finished.png) |
+| ![Dark Mode](docs/screenshots/play-finished-dark.png) | ![Quiz-Verwaltung mit Historie](docs/screenshots/admin-historie.png) |
+
+## Features
+
+**Spiel**
+- Live-Runden per **6-stelliger PIN** oder **QR-Code** betreten; Kahoot-Stil: 4 farbige Antwortkacheln mit Formen und Buchstaben (Tasten **1–4**)
+- **Lesezeit** vor jeder Frage – das Punktezählen startet erst danach, damit alle Antworten in Ruhe lesen können
+- **Punkte nach Geschwindigkeit** (500–1000); Antworten lassen sich bis zum Ende der Frage **ändern**
+- **Hinweise** (💡) erscheinen automatisch in der Auswertung und der Rundenübersicht
+- **Rundenübersicht** am Ende: alle Fragen mit eigener Antwort, richtiger Lösung und Hinweis
+- **Ausbilder** werden separat unter der Topliste geführt – ohne Wertung, mit ausklappbaren Antworten je Frage
+- **Quick Byte**: einzelne oder mehrere Fragen eines Quiz als Kurz-Runde für den Daily
+- Zwischenrangliste nach jeder Frage, Endrangliste am Rundenende
+
+**Verwaltung (Ausbilder)**
+- Quizze anlegen und bearbeiten: je Frage Text, optionaler **Quellcode** mit Syntax-Highlighting, 4 Antworten, Hinweis, Zeitlimit 5–120 s
+- **Kategorien** mit Filter-Chips, **CSV-Import** (inkl. Code-Spalte, Beispiel-CSV zum Download)
+- **Historie** je Quiz: vergangene Runden mit Teilnehmern und Punkten
+- Laufende Runden abbrechen; eigene aktive Runden fortsetzen
+- **Quiz-Bibliothek** als Import-Skripte (`server/import-*.mjs`, idempotent)
+
+**Plattform**
+- Anmeldung über **OAuth mit Office 365 / Microsoft Entra ID**; `ADMIN_EMAILS` bestimmt die Fragensteller
+- **Dark- und Light-Mode** (folgt dem System, umschaltbar), SFZ Corporate Design
+- **Barrierefreiheit**: Tastaturbedienung, Screenreader-Durchsagen (`aria-live`), Formen statt nur Farben, ausreichende Kontraste, `prefers-reduced-motion`
+- Deployment mit **Docker + Traefik** auf einem Port (API + WebSocket + statisches Frontend)
 
 ## Technik
 
@@ -21,7 +50,7 @@ npm --prefix client install
 npm run dev            # Server :3001 + Vite :5173
 ```
 
-> Ohne Azure-Konfiguration: in `server/.env` den Wert `DEV_LOGIN=1` setzen – dann gibt es im development-Modus eine Anmeldung ohne Microsoft (nur für lokale Entwicklung!). Für den Test der Ausbilder-Rolle vor dem Login: `curl -X POST http://localhost:3001/api/auth/dev-login -H 'content-type: application/json' -d '{"email":"x@y.z"}'` – nicht nötig, der Dev-Login ist automatisch Fragensteller.
+> Ohne Azure-Konfiguration: in `server/.env` den Wert `DEV_LOGIN=1` setzen – dann gibt es im development-Modus eine Anmeldung ohne Microsoft (nur für lokale Entwicklung!). Der Dev-Login ist automatisch Fragensteller.
 
 ## Microsoft Entra ID (Office 365) einrichten
 
@@ -30,7 +59,7 @@ npm run dev            # Server :3001 + Vite :5173
 3. **Umleitungs-URI** (Web):
    - Entwicklung: `http://localhost:5173/api/auth/callback`
    - Produktion: `https://deine-domain/api/auth/callback`
-4. **Zertifikate und Geheimnisse** → neuen **Clientgeheimnis**-Wert kopieren
+4. **Zertifikate und Geheimnisse** → neuen **Clientgeheimnis-Wert** kopieren
 5. **Übersicht**: Verzeichnis-ID (Mandant) und Anwendungs-ID (Client) kopieren
 
 Dann `server/.env` aus `.env.example` erstellen und ausfüllen.
@@ -75,20 +104,24 @@ docker compose up -d --build
 
 ## Bedienung
 
-- **Quiz erstellen:** Verwaltung → „Neues Quiz“ → Fragen mit 4 Antworten, richtige Antwort markieren, Zeitlimit 5–120 s.
-- **Runde starten:** Verwaltung → „Runde starten“ → Host-Bildschirm zeigt PIN groß; Start erst ab 1 Teilnehmer. Fragerhythmus steuert der Host („Nächste Frage“).
-- **Teilnehmen:** Startseite → PIN eingeben → Anzeigename → los.
-- Nach der letzten Frage erscheint die Endrangliste. Ergebnisse liegen in der SQLite-Datenbank (`server/data/`).
+- **Quiz erstellen:** Verwaltung → „Neues Quiz“ → Fragen mit 4 Antworten, richtige Antwort markieren, optional Code und Hinweis, Zeitlimit 5–120 s.
+- **CSV-Import:** Verwaltung → „CSV-Import“ → Beispieldatei herunterladen, ausfüllen, hochladen.
+- **Runde starten:** Verwaltung → Play-Button → Host-Bildschirm zeigt PIN und QR-Code; Start erst ab 1 Teilnehmer. Fragerhythmus steuert der Host („Nächste Frage“, vorzeitiges Beenden).
+- **Quick Byte:** Verwaltung → Blitz-Button → eine oder mehrere Fragen ankreuzen → Runde starten.
+- **Teilnehmen:** Startseite → PIN eingeben → Anzeigename → los (oder QR-Code scannen).
+- Nach der letzten Frage erscheinen Endrangliste und die Fragen im Überblick. Ergebnisse liegen in der SQLite-Datenbank (`server/data/`).
 
 ## Tests
 
 ```bash
-npm test    # Engine-Tests (Punktevergabe, Rundenablauf, Ein-Versuch-Regel, Rejoin)
+npm test        # Engine-Tests (Punktevergabe, Rundenablauf, Quick Byte, Lesezeit, Rejoin, Historie)
+npm run test:live  # End-to-End-Smoke-Test mit echten WebSockets gegen einen lokalen Server
 ```
 
 ## Struktur
 
 ```
-server/   Express + WebSocket + SQLite (db, auth, game engine + Tests)
+server/   Express + WebSocket + SQLite (db, auth, game engine, Tests, Import-Skripte)
 client/   React-App (Spieler-, Host- und Verwaltungsseiten)
+docs/     Screenshots
 ```
