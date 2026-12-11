@@ -1,0 +1,53 @@
+# Deployment hinter einem vorhandenen Traefik.
+# Vorbereitung:
+#   1. FIQUIZ_HOST in einer .env NEBEN dieser Datei setzen (z. B. FIQUIZ_HOST=quiz.example.com)
+#      – oder beim Aufruf exportieren. Wird auch für REDIRECT_URI benutzt.
+#   2. server/.env mit den Azure-Werten (MS_*), SESSION_SECRET und ADMIN_EMAILS füllen.
+#   3. Netzwerk-/Entrypoint-/Certresolver-Namen unten an deinen Traefik anpassen.
+#
+# Start: docker compose up -d --build
+
+services:
+  fiquiz:
+    build:
+      context: .
+      # Der Docker-Host hat kein nutzbares Default-Bridge-Netz für Builds – wie die anderen Projekte: host-Netzwerk
+      network: host
+    image: fiquiz
+    restart: unless-stopped
+    env_file: server/.env
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      COOKIE_SECURE: "1"
+      REDIRECT_URI: ${REDIRECT_URI:-https://${FIQUIZ_HOST:?FIQUIZ_HOST ist nicht gesetzt, z. B. quiz.example.com}/api/auth/callback}
+    volumes:
+      - fiquiz-data:/app/server/data # SQLite-Datenbank (Quizze, Ergebnisse)
+    networks:
+      - traefik-public
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik-public}
+      - traefik.http.routers.fiquiz.rule=Host(`${FIQUIZ_HOST}`)
+      - traefik.http.routers.fiquiz.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.fiquiz.tls=${TRAEFIK_TLS:-true}
+      - traefik.http.routers.fiquiz.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.fiquiz.loadbalancer.server.port=3001
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3001/api/quizzes').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  fiquiz-data:
+
+networks:
+  traefik-public:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik-public}

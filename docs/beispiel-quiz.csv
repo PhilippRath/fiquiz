@@ -1,0 +1,8 @@
+Frage;Antwort A;Antwort B;Antwort C;Antwort D;Richtig;Hinweis;Code
+Wie viele Beine hat eine Spinne?;6;8;10;12;B;Spinnen gehören zu den Gliederfüßern mit acht Beinen.;
+Welcher Planet ist der größte unseres Sonnensystems?;Erde;Mars;Jupiter;Venus;C;Jupiter ist ein Gasriese und mit Abstand der größte Planet.;
+Wann endete der Zweite Weltkrieg in Europa?;8. Mai 1945;1. September 1939;9. November 1989;3. Oktober 1990;A;Die bedingungslose Kapitulation trat am 8. Mai 1945 in Kraft.;
+Welche Programmiersprache läuft nativ im Browser?;Python;Java;JavaScript;C#;C;JavaScript ist die Sprache des Webs und läuft in jedem modernen Browser.;
+Was gibt dieser Code in der Konsole aus?;5;8;3;ReferenceError;B;+= addiert den rechten Wert und weist das Ergebnis zu.;"let x = 5
+x += 3
+console.log(x)"

@@ -1,0 +1,19 @@
+{
+  "name": "fiquiz-server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.11"
+  },
+  "scripts": {
+    "dev": "node --watch index.js",
+    "start": "node index.js",
+    "test": "node --test game.test.js",
+    "test:live": "node smoke.live.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}

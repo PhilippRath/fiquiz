@@ -1,0 +1,8 @@
+# Geheimnisse und lokale Daten gehören nicht ins Image (server/.env wird zur Laufzeit via env_file eingelesen)
+.env
+server/.env
+**/node_modules
+server/data
+client/dist
+.git
+.DS_Store

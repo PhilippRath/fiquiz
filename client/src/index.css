@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* SFZ Corporate Design – Farbpalette aus ../Docs/SFZ_DESIGN_SYSTEM.md */
+@theme {
+  --color-sfz: #f9b129; /* Orange/Goldgelb – Primärakzent */
+  --color-sfz-dark: #e09b1a; /* Orange dunkel – Rahmen/Konturen */
+  --color-sfz-deep: #b8770e; /* Orange abgedunkelt: lesbarer Text auf hellem Grund */
+  --color-anthracite: #171717; /* Überschriften / dunkle Flächen */
+  --color-meta: #5a6b70; /* Sekundärgrau – Metadaten, Fußtext */
+  --color-callout: #fff9ed; /* Weicher warmer Callout-Hintergrund */
+  --color-alert: #ee0000; /* Signalrot */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  @apply bg-neutral-100 text-neutral-900 antialiased dark:bg-neutral-900 dark:text-neutral-100;
+}
